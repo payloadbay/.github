@@ -12,6 +12,7 @@ import {
   hashContent,
   mergeManagedFile,
   normalizeRuleset,
+  rulesetNormalizeOptions,
   deployKeyBypassAllowed,
   planAutolinkChanges,
   planFileSynchronization,
@@ -767,4 +768,22 @@ test("invalid deploy-key bypass configuration is rejected before writes", () => 
   for (const value of ["payloadbay", [null], [""], ["../payloadbay"], [42]]) {
     assert.throws(() => deployKeyBypassAllowed({ deployKeyBypassRepositories: value }, "payloadbay"), /repository names/);
   }
+});
+
+test("rulesets without sync bypass get no app or deploy key and report existing ones as drift", () => {
+  const config = { rulesetsWithoutSyncBypass: ["baseline:no-force-push"] };
+  const source = { name: "baseline:no-force-push", target: "branch", enforcement: "active", bypass_actors: [], rules: [{ type: "non_fast_forward" }] };
+  const base = { appId: 42, injectAppBypass: true, allowDeployKeyBypass: true };
+  const desired = normalizeRuleset(source, rulesetNormalizeOptions(config, source.name, base));
+  assert.deepEqual(desired.bypass_actors, []);
+
+  const drifted = { ...source, bypass_actors: [{ actor_id: 42, actor_type: "Integration", bypass_mode: "always" }, { actor_id: null, actor_type: "DeployKey", bypass_mode: "always" }] };
+  const current = normalizeRuleset(drifted, rulesetNormalizeOptions(config, source.name, { appId: 42, injectAppBypass: true }));
+  assert.equal(current.bypass_actors.length, 2);
+  assert.notDeepEqual(current, desired);
+
+  const regular = { ...source, name: "baseline:default-branch" };
+  const injected = normalizeRuleset(regular, rulesetNormalizeOptions(config, regular.name, base));
+  assert.deepEqual(injected.bypass_actors.map((actor) => actor.actor_type), ["DeployKey", "Integration"]);
+  assert.throws(() => rulesetNormalizeOptions({ rulesetsWithoutSyncBypass: "x" }, "a", {}), /ruleset names/);
 });

@@ -210,6 +210,14 @@ repositories and the `.github` source ruleset retain their original bypasses.
 Remove the name from this allowlist to revoke the exception during reconciliation.
 The organization-wide permission to create deploy keys is a separate owner setting.
 
+Rulesets listed in the manifest's `rulesetsWithoutSyncBypass` receive no
+synchronization App and no deploy-key bypass anywhere, and an existing one is
+reconciled away. `baseline:no-force-push` is listed there: nothing, including the
+App, a deploy key or an organization admin, can force-push or delete the default
+branch. Both the App and the migration key only add fast-forward commits, which
+`baseline:default-branch` still allows them. A maintainer who really needs a
+force-push disables that ruleset temporarily and re-enables it afterwards.
+
 The synchronization App is added as a bypass actor only in target
 repositories. It does not bypass the rules protecting the `.github` source
 repository.
