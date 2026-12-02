@@ -171,6 +171,24 @@ export function deployKeyBypassAllowed(config, repository) {
   return repositories.includes(repository);
 }
 
+export function strictRulesetNames(config) {
+  const names = config.rulesetsWithoutSyncBypass ?? [];
+  if (!Array.isArray(names) || names.some((name) => typeof name !== "string")) {
+    throw new Error("rulesetsWithoutSyncBypass must contain ruleset names");
+  }
+
+  return names;
+}
+
+/**
+ * Options for `normalizeRuleset`. Rulesets named in `rulesetsWithoutSyncBypass`
+ * keep exactly the bypass actors declared in the source: no synchronization app
+ * and no deploy key is added, and existing ones are reported as drift.
+ */
+export function rulesetNormalizeOptions(config, rulesetName, options) {
+  return strictRulesetNames(config).includes(rulesetName) ? {} : options;
+}
+
 export function normalizeRuleset(ruleset, options = {}) {
   const { appId, injectAppBypass = false, allowDeployKeyBypass = false } = options;
   const bypassActors = (ruleset.bypass_actors ?? [])
@@ -741,6 +759,7 @@ async function synchronizeRulesets({
   prefix,
   appId,
   allowDeployKeyBypass = false,
+  config = {},
 }) {
   const targetRulesets = await loadDetailedRulesets(api, owner, repository);
   const plan = planRulesetChanges(sourceRulesets, targetRulesets, prefix);
@@ -750,16 +769,22 @@ async function synchronizeRulesets({
 
   for (const sourceRuleset of plan.upsert) {
     const targetRuleset = targetByName.get(sourceRuleset.name);
-    const desired = normalizeRuleset(sourceRuleset, {
-      appId,
-      injectAppBypass: true,
-      allowDeployKeyBypass,
-    });
-    if (targetRuleset) {
-      const current = normalizeRuleset(targetRuleset, {
+    const desired = normalizeRuleset(
+      sourceRuleset,
+      rulesetNormalizeOptions(config, sourceRuleset.name, {
         appId,
         injectAppBypass: true,
-      });
+        allowDeployKeyBypass,
+      }),
+    );
+    if (targetRuleset) {
+      const current = normalizeRuleset(
+        targetRuleset,
+        rulesetNormalizeOptions(config, sourceRuleset.name, {
+          appId,
+          injectAppBypass: true,
+        }),
+      );
       if (rulesetsEqual(current, desired)) {
         continue;
       }
@@ -1177,6 +1202,7 @@ async function main() {
           prefix: config.rulesetPrefix,
           appId: process.env.BASELINE_APP_ID,
           allowDeployKeyBypass: deployKeyBypassAllowed(config, repository.name),
+          config,
         });
       } else if (
         repository.name !== sourceRepositoryName &&

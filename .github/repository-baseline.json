@@ -105,6 +105,9 @@
       ]
     }
   ],
+  "rulesetsWithoutSyncBypass": [
+    "baseline:no-force-push"
+  ],
   "deployKeyBypassRepositories": [
     "payloadbay"
   ]
