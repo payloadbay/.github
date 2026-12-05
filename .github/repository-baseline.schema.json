@@ -283,6 +283,30 @@
         "type": "string",
         "pattern": "^[A-Za-z0-9_.-]+$"
       }
+    },
+    "requiredStatusChecks": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_.-]+$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["context", "integration_id"],
+          "properties": {
+            "context": {
+              "type": "string",
+              "minLength": 1
+            },
+            "integration_id": {
+              "type": "integer"
+            }
+          }
+        }
+      }
     }
   }
 }
