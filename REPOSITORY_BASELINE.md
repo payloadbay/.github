@@ -139,6 +139,7 @@ The synchronized files are declared in
 [`.github/repository-baseline.json`](.github/repository-baseline.json). The
 `baseline:default-branch` ruleset requires `Anti-Slop`, `Branch Name`,
 `Conventional Commits`, and `Conventional PR Title` before merge.
+In `payloadbay`, `CI validation` is also required (see below).
 Organization administrators have an explicit bypass for recovery and baseline
 maintenance.
 
@@ -200,6 +201,19 @@ Create shared rulesets on `.github` with the `baseline:` prefix. The initial
 ruleset is `baseline:default-branch`. Rulesets with that prefix are created,
 updated, and removed in target repositories to match `.github`. Other rulesets
 remain local.
+
+The manifest's optional `requiredStatusChecks` maps exact repository names to
+extra required status checks (`context` plus the reporting `integration_id`).
+They are appended to the `required_status_checks` rule of each managed ruleset
+in those repositories only. `payloadbay` requires `CI validation`, the aggregate
+job of its CI workflow. It fails unless the authorization, every test lane and
+merged source coverage succeed, and it is reported on every pull request,
+including documentation-only ones. The same-named job on the other event path
+(`CI delegation`) is skipped by design and is not required. A required context
+that a repository never reports blocks merging, so add a context only after
+confirming that the repository's workflow reports it on every pull request.
+The change takes effect when the baseline workflow next synchronizes rulesets
+(push to `master`, the daily schedule, or a manual run).
 
 The manifest's optional `deployKeyBypassRepositories` allowlist adds a DeployKey
 bypass only to those exact target repository names. It currently lists only

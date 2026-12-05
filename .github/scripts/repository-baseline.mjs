@@ -171,6 +171,57 @@ export function deployKeyBypassAllowed(config, repository) {
   return repositories.includes(repository);
 }
 
+/**
+ * Extra required status checks declared for one target repository. Each entry
+ * names a check context and the integration that reports it.
+ */
+export function repositoryRequiredChecks(config, repository) {
+  const declared = config.requiredStatusChecks ?? {};
+  if (typeof declared !== "object" || declared === null || Array.isArray(declared)) {
+    throw new Error("requiredStatusChecks must map repository names to checks");
+  }
+  const checks = declared[repository] ?? [];
+  if (
+    !Array.isArray(checks) ||
+    checks.some(
+      (check) =>
+        typeof check?.context !== "string" ||
+        check.context === "" ||
+        !Number.isInteger(check.integration_id),
+    )
+  ) {
+    throw new Error(
+      `requiredStatusChecks.${repository} must list checks with a context and an integer integration_id`,
+    );
+  }
+  return checks.map((check) => ({
+    context: check.context,
+    integration_id: check.integration_id,
+  }));
+}
+
+function withRequiredChecks(rules, checks) {
+  if (checks.length === 0) {
+    return rules;
+  }
+  return (rules ?? []).map((rule) => {
+    if (rule.type !== "required_status_checks") {
+      return rule;
+    }
+    const existing = rule.parameters?.required_status_checks ?? [];
+    const added = checks.filter(
+      (check) => !existing.some((item) => item.context === check.context),
+    );
+    return {
+      ...rule,
+      parameters: {
+        ...rule.parameters,
+        required_status_checks: [...existing, ...added],
+      },
+    };
+  });
+}
+
 export function strictRulesetNames(config) {
   const names = config.rulesetsWithoutSyncBypass ?? [];
   if (!Array.isArray(names) || names.some((name) => typeof name !== "string")) {
@@ -190,7 +241,12 @@ export function rulesetNormalizeOptions(config, rulesetName, options) {
 }
 
 export function normalizeRuleset(ruleset, options = {}) {
-  const { appId, injectAppBypass = false, allowDeployKeyBypass = false } = options;
+  const {
+    appId,
+    injectAppBypass = false,
+    allowDeployKeyBypass = false,
+    requiredChecks = [],
+  } = options;
   const bypassActors = (ruleset.bypass_actors ?? [])
     .filter(
       (actor) =>
@@ -233,7 +289,7 @@ export function normalizeRuleset(ruleset, options = {}) {
     enforcement: ruleset.enforcement,
     bypass_actors: bypassActors,
     conditions: ruleset.conditions,
-    rules: ruleset.rules,
+    rules: withRequiredChecks(ruleset.rules, requiredChecks),
   };
 }
 
@@ -775,6 +831,7 @@ async function synchronizeRulesets({
         appId,
         injectAppBypass: true,
         allowDeployKeyBypass,
+        requiredChecks: repositoryRequiredChecks(config, repository),
       }),
     );
     if (targetRuleset) {

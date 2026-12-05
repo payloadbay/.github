@@ -111,5 +111,13 @@
   ],
   "deployKeyBypassRepositories": [
     "payloadbay"
-  ]
+  ],
+  "requiredStatusChecks": {
+    "payloadbay": [
+      {
+        "context": "CI validation",
+        "integration_id": 15368
+      }
+    ]
+  }
 }
