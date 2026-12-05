@@ -14,6 +14,7 @@ import {
   normalizeRuleset,
   rulesetNormalizeOptions,
   deployKeyBypassAllowed,
+  repositoryRequiredChecks,
   planAutolinkChanges,
   planFileSynchronization,
   planLabelChanges,
@@ -786,4 +787,26 @@ test("rulesets without sync bypass get no app or deploy key and report existing 
   const injected = normalizeRuleset(regular, rulesetNormalizeOptions(config, regular.name, base));
   assert.deepEqual(injected.bypass_actors.map((actor) => actor.actor_type), ["DeployKey", "Integration"]);
   assert.throws(() => rulesetNormalizeOptions({ rulesetsWithoutSyncBypass: "x" }, "a", {}), /ruleset names/);
+});
+
+test("per-repository required checks extend only the declared repository", () => {
+  const config = { requiredStatusChecks: { payloadbay: [{ context: "CI validation", integration_id: 15368 }] } };
+  const hygiene = { context: "Anti-Slop", integration_id: 15368 };
+  const source = { name: "baseline:default-branch", bypass_actors: [], rules: [{ type: "deletion" }, { type: "required_status_checks", parameters: { strict_required_status_checks_policy: true, required_status_checks: [hygiene] } }] };
+  const contexts = (ruleset) => ruleset.rules[1].parameters.required_status_checks.map((check) => check.context);
+  for (const repository of ["payloadbay", "website", "runner"]) {
+    const desired = normalizeRuleset(source, { requiredChecks: repositoryRequiredChecks(config, repository) });
+    assert.deepEqual(contexts(desired), repository === "payloadbay" ? ["Anti-Slop", "CI validation"] : ["Anti-Slop"]);
+    assert.equal(desired.rules[1].parameters.strict_required_status_checks_policy, true);
+  }
+  const already = { ...source, rules: [source.rules[1]] };
+  assert.deepEqual(normalizeRuleset(already, { requiredChecks: [hygiene] }).rules[0].parameters.required_status_checks, [hygiene]);
+  assert.equal(source.rules[1].parameters.required_status_checks.length, 1, "normalization must not modify the shared source rule");
+  assert.deepEqual(repositoryRequiredChecks({}, "payloadbay"), []);
+});
+
+test("invalid required status check configuration is rejected", () => {
+  for (const value of [[], "x", { payloadbay: "CI" }, { payloadbay: [{ context: "" , integration_id: 1 }] }, { payloadbay: [{ context: "CI" }] }, { payloadbay: [{ context: "CI", integration_id: "1" }] }]) {
+    assert.throws(() => repositoryRequiredChecks({ requiredStatusChecks: value }, "payloadbay"), /requiredStatusChecks/);
+  }
 });
