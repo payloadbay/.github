@@ -21,6 +21,17 @@ export function hashContent(content) {
   return createHash("sha256").update(content).digest("hex");
 }
 
+export function selectManagedFilePaths(config, repositoryName) {
+  return [
+    ...new Set([
+      ...config.managedFiles,
+      ...(config.managedFileGroups ?? [])
+        .filter((group) => group.repositories.includes(repositoryName))
+        .flatMap((group) => group.files),
+    ]),
+  ];
+}
+
 export function selectRepositories(repositories, config, requestedRepository) {
   const excluded = new Set(config.excludedRepositories);
 
@@ -288,17 +299,17 @@ export function planAutolinkChanges(
   return { create, replace, remove, unmanaged };
 }
 
-export function portableRepositorySettings(sourceRepository) {
+export function portableRepositorySettings(declaredSettings) {
   return {
-    default_branch: sourceRepository.default_branch,
-    allow_squash_merge: sourceRepository.allow_squash_merge,
-    allow_merge_commit: sourceRepository.allow_merge_commit,
-    allow_rebase_merge: sourceRepository.allow_rebase_merge,
-    allow_auto_merge: sourceRepository.allow_auto_merge,
-    delete_branch_on_merge: sourceRepository.delete_branch_on_merge,
-    allow_update_branch: sourceRepository.allow_update_branch,
-    squash_merge_commit_title: sourceRepository.squash_merge_commit_title,
-    squash_merge_commit_message: sourceRepository.squash_merge_commit_message,
+    default_branch: declaredSettings.default_branch,
+    allow_squash_merge: declaredSettings.allow_squash_merge,
+    allow_merge_commit: declaredSettings.allow_merge_commit,
+    allow_rebase_merge: declaredSettings.allow_rebase_merge,
+    allow_auto_merge: declaredSettings.allow_auto_merge,
+    delete_branch_on_merge: declaredSettings.delete_branch_on_merge,
+    allow_update_branch: declaredSettings.allow_update_branch,
+    squash_merge_commit_title: declaredSettings.squash_merge_commit_title,
+    squash_merge_commit_message: declaredSettings.squash_merge_commit_message,
   };
 }
 
@@ -308,8 +319,40 @@ export function repositorySettingsDiffer(currentRepository, desiredSettings) {
   );
 }
 
+export function deployKeyBypassAllowed(config, repository) {
+  const repositories = config.deployKeyBypassRepositories ?? [];
+  if (
+    !Array.isArray(repositories) ||
+    repositories.some((name) =>
+      typeof name !== "string" || !/^[A-Za-z0-9_.-]+$/.test(name)
+    )
+  ) {
+    throw new Error("deployKeyBypassRepositories must contain repository names");
+  }
+
+  return repositories.includes(repository);
+}
+
+export function strictRulesetNames(config) {
+  const names = config.rulesetsWithoutSyncBypass ?? [];
+  if (!Array.isArray(names) || names.some((name) => typeof name !== "string")) {
+    throw new Error("rulesetsWithoutSyncBypass must contain ruleset names");
+  }
+
+  return names;
+}
+
+/**
+ * Options for `normalizeRuleset`. Rulesets named in `rulesetsWithoutSyncBypass`
+ * keep exactly the bypass actors declared in the source: no synchronization app
+ * and no deploy key is added, and existing ones are reported as drift.
+ */
+export function rulesetNormalizeOptions(config, rulesetName, options) {
+  return strictRulesetNames(config).includes(rulesetName) ? {} : options;
+}
+
 export function normalizeRuleset(ruleset, options = {}) {
-  const { appId, injectAppBypass = false } = options;
+  const { appId, injectAppBypass = false, allowDeployKeyBypass = false } = options;
   const bypassActors = (ruleset.bypass_actors ?? [])
     .filter(
       (actor) =>
@@ -323,6 +366,17 @@ export function normalizeRuleset(ruleset, options = {}) {
       actor_type: actor.actor_type,
       bypass_mode: actor.bypass_mode,
     }));
+
+  if (
+    allowDeployKeyBypass &&
+    !bypassActors.some((actor) => actor.actor_type === "DeployKey")
+  ) {
+    bypassActors.push({
+      actor_id: null,
+      actor_type: "DeployKey",
+      bypass_mode: "always",
+    });
+  }
 
   if (injectAppBypass) {
     if (!appId) {
@@ -711,6 +765,143 @@ async function synchronizeSettings(
   return effectiveDefaultBranch;
 }
 
+async function synchronizeEnvironments(
+  api,
+  owner,
+  repository,
+  declarations = [],
+) {
+  if (!Array.isArray(declarations))
+    throw new Error('managedEnvironments must be an array');
+  const changes = [];
+  const names = new Set();
+  for (const declaration of declarations) {
+    if (
+      !declaration ||
+      typeof declaration !== 'object' ||
+      Array.isArray(declaration) ||
+      Object.keys(declaration).some(
+        (key) =>
+          !['name', 'repositories', 'reviewers', 'preventSelfReview'].includes(
+            key,
+          ),
+      )
+    ) {
+      throw new Error('Unknown or invalid managed environment policy field');
+    }
+    if (
+      !Array.isArray(declaration.repositories) ||
+      declaration.repositories.length < 1 ||
+      !declaration.repositories.every(
+        (name) => typeof name === 'string' && /^[A-Za-z0-9_.-]+$/.test(name),
+      )
+    ) {
+      throw new Error(
+        'Environment eligibility must list exact repository names',
+      );
+    }
+    if (!declaration.repositories.includes(repository)) continue;
+    if (
+      typeof declaration.name !== 'string' ||
+      !declaration.name.trim().length ||
+      declaration.name.length > 255 ||
+      /[\u0000-\u001f]/.test(declaration.name)
+    ) {
+      throw new Error('Invalid managed environment name');
+    }
+    const key = declaration.name.toLowerCase();
+    if (names.has(key))
+      throw new Error('Duplicate managed environment declaration');
+    names.add(key);
+    if (
+      typeof declaration.preventSelfReview !== 'boolean' ||
+      !Array.isArray(declaration.reviewers) ||
+      declaration.reviewers.length < 1 ||
+      declaration.reviewers.length > 6
+    ) {
+      throw new Error(
+        'Protected environments require an explicit review policy',
+      );
+    }
+    const reviewers = [];
+    for (const reviewer of declaration.reviewers) {
+      if (
+        !reviewer ||
+        typeof reviewer !== 'object' ||
+        Array.isArray(reviewer) ||
+        Object.keys(reviewer).some(
+          (key) => !['type', 'id', 'login'].includes(key),
+        )
+      ) {
+        throw new Error('Unknown or invalid environment reviewer field');
+      }
+      if (
+        reviewer.type !== 'User' ||
+        !Number.isSafeInteger(reviewer.id) ||
+        reviewer.id < 1 ||
+        typeof reviewer.login !== 'string' ||
+        !/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(reviewer.login)
+      ) {
+        throw new Error(
+          'Environment reviewers require a declared user login and immutable ID',
+        );
+      }
+      const identity = await api.request(
+        `/users/${encodeURIComponent(reviewer.login)}`,
+      );
+      if (identity.id !== reviewer.id)
+        throw new Error(
+          `Environment reviewer identity changed: ${reviewer.login}`,
+        );
+      if (reviewers.some((current) => current.id === reviewer.id))
+        throw new Error('Duplicate environment reviewer');
+      reviewers.push({ type: 'User', id: reviewer.id });
+    }
+    reviewers.sort((left, right) => left.id - right.id);
+    const path = `/repos/${owner}/${repository}/environments/${encodeURIComponent(declaration.name)}`;
+    const current = await api.request(path, { allowNotFound: true });
+    const rules = current?.protection_rules ?? [];
+    const reviewRule = rules.find((rule) => rule.type === 'required_reviewers');
+    const heldReviewers = (reviewRule?.reviewers ?? [])
+      .map((entry) => ({ type: entry.type, id: entry.reviewer.id }))
+      .sort((left, right) => left.id - right.id);
+    if (
+      current &&
+      JSON.stringify(heldReviewers) === JSON.stringify(reviewers) &&
+      Boolean(reviewRule?.prevent_self_review) === declaration.preventSelfReview
+    )
+      continue;
+    if (
+      rules.some(
+        (rule) =>
+          !['required_reviewers', 'wait_timer', 'branch_policy'].includes(
+            rule.type,
+          ),
+      )
+    ) {
+      throw new Error(
+        `Unsupported protection rule in managed environment ${declaration.name}; existing policy preserved`,
+      );
+    }
+    changes.push({
+      path,
+      name: declaration.name,
+      body: {
+        reviewers,
+        prevent_self_review: declaration.preventSelfReview,
+        wait_timer:
+          rules.find((rule) => rule.type === 'wait_timer')?.wait_timer ?? 0,
+        deployment_branch_policy: current?.deployment_branch_policy ?? null,
+      },
+    });
+  }
+  // Resolve and validate every eligible identity before making environment writes.
+  for (const change of changes) {
+    console.log(`  environment reviewer policy differs: ${change.name}`);
+    await api.mutate(change.path, { method: 'PUT', body: change.body });
+  }
+}
+
 async function loadDetailedRulesets(api, owner, repository) {
   const summaries = await api.paginate(
     `/repos/${owner}/${repository}/rulesets`,
@@ -729,6 +920,8 @@ async function synchronizeRulesets({
   desiredRulesets,
   prefix,
   appId,
+  allowDeployKeyBypass = false,
+  config = {},
 }) {
   const targetRulesets = await loadDetailedRulesets(api, owner, repository);
   const plan = planRulesetChanges(desiredRulesets, targetRulesets, prefix);
@@ -738,15 +931,22 @@ async function synchronizeRulesets({
 
   for (const sourceRuleset of plan.upsert) {
     const targetRuleset = targetByName.get(sourceRuleset.name);
-    const desired = normalizeRuleset(sourceRuleset, {
-      appId,
-      injectAppBypass: true,
-    });
-    if (targetRuleset) {
-      const current = normalizeRuleset(targetRuleset, {
+    const desired = normalizeRuleset(
+      sourceRuleset,
+      rulesetNormalizeOptions(config, sourceRuleset.name, {
         appId,
         injectAppBypass: true,
-      });
+        allowDeployKeyBypass,
+      }),
+    );
+    if (targetRuleset) {
+      const current = normalizeRuleset(
+        targetRuleset,
+        rulesetNormalizeOptions(config, sourceRuleset.name, {
+          appId,
+          injectAppBypass: true,
+        }),
+      );
       if (rulesetsEqual(current, desired)) {
         continue;
       }
@@ -772,9 +972,9 @@ async function synchronizeRulesets({
   }
 }
 
-async function loadLocalBaseline(config, moduleContract) {
+async function loadLocalBaseline(config, moduleContract, repositoryName) {
   const files = new Map();
-  for (const path of config.managedFiles) {
+  for (const path of selectManagedFilePaths(config, repositoryName)) {
     files.set(path, await readFile(resolve(repositoryRoot, path), "utf8"));
   }
   for (const file of moduleContract.files) {
@@ -822,7 +1022,7 @@ function parseState(content) {
   return state;
 }
 
-async function planFileSynchronization({
+export async function planFileSynchronization({
   api,
   owner,
   repository,
@@ -1093,17 +1293,18 @@ async function main() {
     readFile(baselineConfigPath, "utf8").then(JSON.parse),
     readFile(labelsPath, "utf8").then(JSON.parse),
   ]);
+  deployKeyBypassAllowed(config, config.sourceRepository);
   const api = new GitHubApi(token, arguments_.dryRun);
   const owner = config.organization;
   const sourceRepositoryName = config.sourceRepository;
-  const sourceRepository = await api.request(
-    `/repos/${owner}/${sourceRepositoryName}`,
-  );
   const organization = await api.request(`/orgs/${owner}`);
   const sourceCommit = (
     await getRef(api, owner, sourceRepositoryName, config.sourceBranch)
   ).object.sha;
-  const desiredSettings = portableRepositorySettings(sourceRepository);
+  if (!config.repositorySettings) {
+    throw new Error("Baseline manifest must declare repositorySettings");
+  }
+  const desiredSettings = portableRepositorySettings(config.repositorySettings);
   const sourceRulesets = await loadDetailedRulesets(
     api,
     owner,
@@ -1146,6 +1347,10 @@ async function main() {
         repository.name,
         currentRepository,
         desiredSettings,
+      );
+
+      await synchronizeEnvironments(
+        api, owner, repository.name, config.managedEnvironments,
       );
 
       if (repository.name === sourceRepositoryName) {
@@ -1210,7 +1415,11 @@ async function main() {
         repository: repository.name,
         branch: targetBranch,
         config,
-        baselineFiles: await loadLocalBaseline(config, moduleContract),
+        baselineFiles: await loadLocalBaseline(
+          config,
+          moduleContract,
+          repository.name,
+        ),
         sourceCommit,
       });
       const renovatePlan = await planRenovateBootstrap({
@@ -1256,6 +1465,8 @@ async function main() {
           desiredRulesets,
           prefix: config.rulesetPrefix,
           appId: process.env.BASELINE_APP_ID,
+          allowDeployKeyBypass: deployKeyBypassAllowed(config, repository.name),
+          config,
         });
       } else {
         console.log(

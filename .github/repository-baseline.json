@@ -7,7 +7,9 @@
   "rulesetPrefix": "baseline:",
   "statePath": ".github/.payloadbay-baseline.json",
   "syncBranch": "automation/repository-baseline",
-  "managedAutolinkPrefixes": ["PAB-"],
+  "managedAutolinkPrefixes": [
+    "PAB-"
+  ],
   "autolinks": [
     {
       "keyPrefix": "PAB-",
@@ -25,6 +27,7 @@
     ".github/pull_request_template.md",
     ".github/commitlint.config.mjs",
     ".github/labeler.yml",
+    ".github/.kodiak.toml",
     ".github/workflows/commitlint.yml",
     ".github/workflows/metadata-labeler.yml",
     ".github/workflows/planned-work-guard.yml",
@@ -200,6 +203,42 @@
       ]
     }
   },
+  "managedFileGroups": [
+    {
+      "name": "speckit",
+      "repositories": [
+        "payloadbay"
+      ],
+      "files": [
+        ".github/speckit/README.md",
+        ".github/speckit/setup.json",
+        ".github/speckit/presets/payloadbay/preset.yml",
+        ".github/speckit/presets/payloadbay/LICENSE",
+        ".github/speckit/presets/payloadbay/templates/constitution-addendum.md",
+        ".github/speckit/presets/payloadbay/templates/spec-addendum.md",
+        ".github/speckit/presets/payloadbay/templates/plan-addendum.md",
+        ".github/speckit/presets/payloadbay/templates/tasks-addendum.md",
+        ".github/speckit/presets/payloadbay/commands/speckit.constitution.md",
+        ".github/speckit/presets/payloadbay/commands/speckit.specify.md",
+        ".github/speckit/presets/payloadbay/commands/speckit.plan.md",
+        ".github/speckit/presets/payloadbay/commands/speckit.tasks.md",
+        ".github/speckit/presets/payloadbay/commands/speckit.implement.md",
+        ".github/speckit/presets/payloadbay/commands/speckit.analyze.md"
+      ]
+    },
+    {
+      "name": "typescript",
+      "repositories": [
+        "payloadbay"
+      ],
+      "files": [
+        ".github/tooling/README.md",
+        ".github/tooling/eslint/base.mjs",
+        ".github/tooling/eslint/readability.mjs",
+        ".github/tooling/prettier/base.mjs"
+      ]
+    }
+  ],
   "renovate": {
     "preset": "local>payloadbay/.github:renovate-config",
     "bootstrapPath": "renovate.json",
@@ -210,5 +249,38 @@
       ".github/renovate.json5",
       "package.json"
     ]
-  }
+  },
+  "repositorySettings": {
+    "default_branch": "master",
+    "allow_squash_merge": true,
+    "allow_merge_commit": false,
+    "allow_rebase_merge": false,
+    "allow_auto_merge": true,
+    "delete_branch_on_merge": true,
+    "allow_update_branch": true,
+    "squash_merge_commit_title": "PR_TITLE",
+    "squash_merge_commit_message": "BLANK"
+  },
+  "managedEnvironments": [
+    {
+      "name": "alpha-ci-external",
+      "repositories": [
+        "payloadbay"
+      ],
+      "preventSelfReview": false,
+      "reviewers": [
+        {
+          "type": "User",
+          "login": "TheDanniCraft",
+          "id": 66677362
+        }
+      ]
+    }
+  ],
+  "rulesetsWithoutSyncBypass": [
+    "baseline:no-force-push"
+  ],
+  "deployKeyBypassRepositories": [
+    "payloadbay"
+  ]
 }

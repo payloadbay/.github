@@ -26,6 +26,13 @@ Do not open a referenced document merely because it is listed here.
 `AGENTS.local.md` extends this baseline. It is repository-owned and is not
 synchronized or overwritten.
 
+Repositories eligible for the central TypeScript tooling group import the shared
+ESLint and Prettier presets from `.github/tooling/`. Keep reusable formatting
+rules in this source repository; framework configuration, path aliases and
+product-specific rules remain local. Use deliberate blank lines between code
+sections, descriptive identifiers, separate variable declarations and multiline
+substantial objects/types. Formatting alone does not replace clear code design.
+
 ## Brand and product work
 
 For public copy, product positioning, UI, colors, logos, icons, or favicons,
@@ -47,6 +54,21 @@ is allowed only when needed, must link its source in the pull request, and must
 not become a competing brand source of truth. Do not add automatic
 `curl`-based asset downloads.
 
+## UI library review
+
+For UI work, inspect the project's selected component library and relevant
+project-scoped skills before choosing controls or writing markup. Read its
+design principles, styling and composition guidance, then the matching component
+docs. Prefer purpose-built controls over generic inputs or custom replacements.
+Verify examples against the installed version's types; preserve semantic action
+hierarchy, accessible labels and keyboard behavior, brand tokens, and appropriate
+surface variants. Review complete task flows at desktop and mobile sizes,
+including loading, empty, error and success states; HTTP 200 is not UX validation.
+Do not use a toast for a normal step transition when the next screen already
+communicates the result. Keep library-specific instructions and vendor skills
+scoped to projects that use that library; this baseline does not select HeroUI
+for every repository. These rules apply with or without SpecKit.
+
 ## Shared rules
 
 - Work from current `master` unless local guidance says otherwise.
@@ -56,6 +78,15 @@ not become a competing brand source of truth. Do not add automatic
   for issue-backed work. `build`, `chore`, and `ci` may omit the issue number.
   Never use `agent/...`, personal prefixes, uppercase letters, underscores, or
   generic branch names.
+
+- Before creating a branch, read "Naming Branches" in the repository's
+  `CONTRIBUTING.md`, or the
+  [organization default](https://github.com/payloadbay/.github/blob/master/CONTRIBUTING.md#twisted_rightwards_arrows-naming-branches).
+  The `Branch Name` check rejects other names, and a pull request's branch
+  cannot be renamed afterwards.
+- Never force-push or delete a default branch, or rewrite commits that are
+  already merged. The shared `baseline:no-force-push` ruleset blocks it; if a
+  maintainer must do it, they disable that ruleset temporarily.
 - For non-trivial work, use an existing GitHub issue or agree the intended
   outcome in an issue or Discussion before substantial implementation. Do not
   create unnecessary issues for trivial mechanical changes.

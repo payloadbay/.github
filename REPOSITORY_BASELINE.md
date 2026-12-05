@@ -10,9 +10,10 @@ The baseline synchronizer manages these shared configuration categories:
 
 - paths listed in [`.github/repository-baseline.json`](.github/repository-baseline.json);
 - labels declared in [`.github/labels.json`](.github/labels.json);
-- selected merge settings read from the live `.github` repository settings;
+- merge settings declared in `repositorySettings` in the baseline manifest;
 - repository rulesets whose names start with `baseline:`;
-- repository autolinks in the prefixes reserved by the baseline manifest.
+- repository autolinks in the prefixes reserved by the baseline manifest;
+- required-reviewer policies for explicitly declared eligible environments.
 
 Files outside the managed path list are not copied, changed, or deleted. A
 repository can therefore add its own Issue Forms, workflows, labels, and
@@ -89,9 +90,45 @@ Recipes are intentionally not part of the initial model. If several real
 repositories later use the same module combination, a recipe may be introduced
 as a short alias for that explicit list without changing module semantics.
 
+### Eligible SpecKit repositories
+
+`managedFiles` applies universally. Optional `managedFileGroups` add explicitly
+listed paths only to repository names in each group's `repositories` list. They
+use the same source and target paths and the existing three-way merge, conflict
+PR, state tracking and deletion behavior. Names are exact, not patterns or
+automatic stack detection. The `speckit` group initially includes only
+`payloadbay`; `.github` keeps the source assets and `brand` receives no SpecKit files.
+
+The group distributes `.github/speckit/` source: the Payload Bay preset, setup
+pins and [initialization guide](.github/speckit/README.md). Each eligible project
+runs SpecKit initialization and preset installation separately. The workflow does
+not execute SpecKit, install packages or maintain product lockfiles.
+
+Project constitutions, TDD profiles, feature specs, registry/feature state and
+generated agent files are outside the synchronized set. A source update requires
+an explicit project-local preset refresh to regenerate agent workflows. New
+eligibility or shared asset paths are reviewed changes to the central manifest.
+Removing eligibility removes unchanged previously managed assets; local edits
+produce a conflict PR. It does not uninstall the project's installed preset.
+
 `AGENTS.md` is a managed root-level baseline for coding agents. Repositories
 extend it through an optional root-level `AGENTS.local.md`, which remains local
 and is never synchronized or overwritten.
+
+### Eligible TypeScript repositories
+
+The optional `typescript` group distributes [shared formatting assets](.github/tooling/README.md)
+to explicitly listed repositories, initially only `payloadbay`. It includes a
+framework-independent ESLint readability preset and a Prettier base matching the
+approved Clipify settings. The existing sync merge, deletion, conflict-PR and
+state tracking behavior applies unchanged.
+
+Projects import these assets from their own ESLint and Prettier configurations.
+The workflow does not overwrite those configurations, install dependencies,
+format project files, or maintain TypeScript aliases. Next.js rules, workspace
+boundaries, test exceptions, editor settings and migration policies remain
+project-owned. Brand receives no JavaScript tooling. Review exact eligibility
+and asset paths in the central manifest before adding another repository.
 
 Community health files such as `CONTRIBUTING.md`, `SUPPORT.md`, `SECURITY.md`,
 and the organization profile live in this repository as GitHub's organization
@@ -103,6 +140,38 @@ The synchronizer commits a clean merge directly to the default branch. If both
 the common file and its repository copy contain conflicting edits, it creates
 or updates `automation/repository-baseline` and opens a pull request for manual
 resolution.
+
+## Protected CI review environments
+
+`managedEnvironments` declares exact repository eligibility, an environment name,
+required user reviewers and an explicit `preventSelfReview` policy. The baseline
+resolves each declared login and verifies its immutable GitHub user ID before
+writing. A reused login cannot silently become a new authorized reviewer. Only
+`User` reviewers are supported by this initial adapter.
+
+The initial declaration targets `payloadbay/alpha-ci-external` only, with
+`TheDanniCraft` as its required reviewer. Self-review is permitted for this
+single-maintainer setup: the named maintainer can approve a build they initiated;
+an outside contributor is not an authorized reviewer. Trusted source builds use
+the automatic `alpha-ci` environment declared by the project workflow.
+
+The synchronizer manages the declared reviewer list and self-review flag. It
+round-trips existing wait timers and deployment branch mode, leaves other
+environments untouched, and never calls secret, branch-pattern or custom
+protection-rule mutation endpoints. Unsupported protection rules cause a refusal
+to mutate rather than being discarded. Removing a declaration stops management;
+it does not delete an environment, its history or its secrets.
+
+The existing baseline App's Administration write permission covers the GitHub
+[environment configuration API](https://docs.github.com/en/rest/deployments/environments#create-or-update-an-environment).
+Required reviewers are available for the public Payload Bay repository. Dry runs
+inspect and report drift through the same path without applying it.
+
+Project CI must check this protection exists before checking out external source,
+then depend on a native environment approval job before running code with licensed
+build credentials. An environment name alone is insufficient: GitHub can create
+an unprotected environment automatically. Credentials remain encrypted Actions
+secrets and are not part of this manifest or synchronization.
 
 ## Planned work and Linear
 
@@ -182,14 +251,42 @@ The workflow remains validation-only until the App ID variable exists.
 
 ## Rulesets and merge settings
 
-Configure shared merge behavior on the `.github` repository. The synchronizer
-copies only the allow/deny merge methods, squash format, default branch,
+Declare shared merge behavior in `.github/repository-baseline.json` under
+`repositorySettings`. Live repository settings are inspected for drift, not used
+as policy input. The synchronizer applies the allow/deny merge methods, squash format, default branch,
 automatic branch deletion, auto-merge, and update-branch settings.
+
+Set the manifest squash defaults to `PR_TITLE` for
+`squash_merge_commit_title` and `BLANK` for `squash_merge_commit_message`
+(GitHub UI: **Pull request title**). The existing PR-title check validates the
+default final subject. Do not copy the PR description into the commit: Markdown,
+issue references and review checklists are not Conventional Commit footers.
+This applies equally to maintainer and external-contributor PRs. If a maintainer
+overrides the merge message, validate that exact message before merging;
+repository defaults do not prevent manual overrides. Keep commitlint rules
+enabled for both branch commits and resulting default-branch commits.
 
 Create shared rulesets on `.github` with the `baseline:` prefix. The initial
 ruleset is `baseline:default-branch`. Rulesets with that prefix are created,
 updated, and removed in target repositories to match `.github`. Other rulesets
 remain local.
+
+The manifest's optional `deployKeyBypassRepositories` allowlist adds a DeployKey
+bypass only to those exact target repository names. It currently lists only
+`payloadbay`, whose master-only migration workflow pushes generated SQL with one
+dedicated write key. GitHub applies this actor type to every deploy key in that
+repository, not an individual key ID; do not add unrelated write keys. Other
+repositories and the `.github` source ruleset retain their original bypasses.
+Remove the name from this allowlist to revoke the exception during reconciliation.
+The organization-wide permission to create deploy keys is a separate owner setting.
+
+Rulesets listed in the manifest's `rulesetsWithoutSyncBypass` receive no
+synchronization App and no deploy-key bypass anywhere, and an existing one is
+reconciled away. `baseline:no-force-push` is listed there: nothing, including the
+App, a deploy key or an organization admin, can force-push or delete the default
+branch. Both the App and the migration key only add fast-forward commits, which
+`baseline:default-branch` still allows them. A maintainer who really needs a
+force-push disables that ruleset temporarily and re-enables it afterwards.
 
 The synchronization App is added as a bypass actor only in target
 repositories. It does not bypass the rules protecting the `.github` source

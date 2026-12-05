@@ -18,6 +18,8 @@
   "semanticCommitScope": "deps",
   "labels": ["dependencies"],
   "automerge": false,
+  "rebaseWhen": "conflicted",
+  "gitIgnoredAuthors": ["365039802+kodiak-payloadbay[bot]@users.noreply.github.com"],
   "packageRules": [
     {
       "description": "Group non-major dependency updates into one weekly pull request.",

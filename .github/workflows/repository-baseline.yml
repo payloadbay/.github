@@ -8,6 +8,7 @@ on:
       - ".github/pull_request_template.md"
       - ".github/commitlint.config.mjs"
       - ".github/labeler.yml"
+      - ".github/.kodiak.toml"
       - ".github/labels.json"
       - ".github/repository-baseline.json"
       - ".github/repository-baseline.schema.json"
@@ -15,6 +16,10 @@ on:
       - ".github/scripts/repository-baseline.test.mjs"
       - ".github/scripts/module-bootstrap.mjs"
       - ".github/scripts/module-bootstrap.test.mjs"
+      - ".github/scripts/test-speckit.py"
+      - ".github/speckit/**"
+      - ".github/tooling/**"
+      - ".github/scripts/tooling.test.mjs"
       - ".github/workflows/metadata-labeler.yml"
       - ".github/workflows/planned-work-guard.yml"
       - ".github/workflows/commitlint.yml"
@@ -32,6 +37,7 @@ on:
       - ".github/pull_request_template.md"
       - ".github/commitlint.config.mjs"
       - ".github/labeler.yml"
+      - ".github/.kodiak.toml"
       - ".github/labels.json"
       - ".github/repository-baseline.json"
       - ".github/repository-baseline.schema.json"
@@ -39,6 +45,10 @@ on:
       - ".github/scripts/repository-baseline.test.mjs"
       - ".github/scripts/module-bootstrap.mjs"
       - ".github/scripts/module-bootstrap.test.mjs"
+      - ".github/scripts/test-speckit.py"
+      - ".github/speckit/**"
+      - ".github/tooling/**"
+      - ".github/scripts/tooling.test.mjs"
       - ".github/workflows/metadata-labeler.yml"
       - ".github/workflows/planned-work-guard.yml"
       - ".github/workflows/commitlint.yml"
@@ -86,7 +96,27 @@ jobs:
             renovate-config.json
 
       - name: Test baseline synchronizer
-        run: node --test .github/scripts/*.test.mjs
+        run: node --test .github/scripts/repository-baseline.test.mjs .github/scripts/module-bootstrap.test.mjs
+
+      - name: Validate shared formatting presets
+        env:
+          PAYLOADBAY_TOOLING_MODULES: ${{ runner.temp }}/payloadbay-tooling/package.json
+        run: |
+          npm install --prefix "$RUNNER_TEMP/payloadbay-tooling" --ignore-scripts --no-package-lock \
+            eslint@9.39.5 @typescript-eslint/parser@8.71.2 typescript@5.9.3 prettier@3.9.9
+          node --test .github/scripts/tooling.test.mjs
+
+      - name: Install pinned SpecKit for preset validation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/speckit-validation"
+          "$RUNNER_TEMP/speckit-validation/bin/python" -m pip install \
+            "specify-cli==$(python3 -c 'import json; print(json.load(open(".github/speckit/setup.json"))["specifyVersion"])')" \
+            "PyYAML==$(python3 -c 'import json; print(json.load(open(".github/speckit/setup.json"))["pythonDependencies"]["PyYAML"])')"
+
+      - name: Validate preset installation and Python integrations
+        env:
+          SPECIFY_EXECUTABLE: ${{ runner.temp }}/speckit-validation/bin/specify
+        run: '"$RUNNER_TEMP/speckit-validation/bin/python" .github/scripts/test-speckit.py'
 
   synchronize:
     name: Synchronize Repositories
