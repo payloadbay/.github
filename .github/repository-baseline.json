@@ -26,6 +26,7 @@
     ".github/pull_request_template.md",
     ".github/commitlint.config.mjs",
     ".github/labeler.yml",
+    ".github/.kodiak.toml",
     ".github/workflows/commitlint.yml",
     ".github/workflows/metadata-labeler.yml",
     ".github/workflows/planned-work-guard.yml",
