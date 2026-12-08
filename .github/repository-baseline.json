@@ -110,7 +110,8 @@
     "baseline:no-force-push"
   ],
   "deployKeyBypassRepositories": [
-    "payloadbay"
+    "payloadbay",
+    "homebrew-tap"
   ],
   "requiredStatusChecks": {
     "payloadbay": [
