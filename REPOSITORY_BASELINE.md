@@ -216,9 +216,10 @@ The change takes effect when the baseline workflow next synchronizes rulesets
 (push to `master`, the daily schedule, or a manual run).
 
 The manifest's optional `deployKeyBypassRepositories` allowlist adds a DeployKey
-bypass only to those exact target repository names. It currently lists only
-`payloadbay`, whose master-only migration workflow pushes generated SQL with one
-dedicated write key. GitHub applies this actor type to every deploy key in that
+bypass only to those exact target repository names. It lists `payloadbay`, whose
+master-only migration workflow pushes generated SQL with one dedicated write key,
+and `homebrew-tap`, whose only write key belongs to the Crane release workflow and
+pushes the generated formula after a release. GitHub applies this actor type to every deploy key in that
 repository, not an individual key ID; do not add unrelated write keys. Other
 repositories and the `.github` source ruleset retain their original bypasses.
 Remove the name from this allowlist to revoke the exception during reconciliation.
@@ -228,7 +229,7 @@ Rulesets listed in the manifest's `rulesetsWithoutSyncBypass` receive no
 synchronization App and no deploy-key bypass anywhere, and an existing one is
 reconciled away. `baseline:no-force-push` is listed there: nothing, including the
 App, a deploy key or an organization admin, can force-push or delete the default
-branch. Both the App and the migration key only add fast-forward commits, which
+branch. The App and the deploy keys only add fast-forward commits, which
 `baseline:default-branch` still allows them. A maintainer who really needs a
 force-push disables that ruleset temporarily and re-enables it afterwards.
 
