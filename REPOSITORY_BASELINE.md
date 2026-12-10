@@ -139,7 +139,7 @@ The synchronized files are declared in
 [`.github/repository-baseline.json`](.github/repository-baseline.json). The
 `baseline:default-branch` ruleset requires `Anti-Slop`, `Branch Name`,
 `Conventional Commits`, and `Conventional PR Title` before merge.
-In `payloadbay`, `CI validation` is also required (see below).
+`payloadbay`, `crane`, `docs` and `website` also require their own tests (see below).
 Organization administrators have an explicit bypass for recovery and baseline
 maintenance.
 
@@ -209,7 +209,10 @@ in those repositories only. `payloadbay` requires `CI validation`, the aggregate
 job of its CI workflow. It fails unless the authorization, every test lane and
 merged source coverage succeed, and it is reported on every pull request,
 including documentation-only ones. The same-named job on the other event path
-(`CI delegation`) is skipped by design and is not required. A required context
+(`CI delegation`) is skipped by design and is not required. `crane` requires
+`test` and `Release validation`, the aggregate job of its release workflow, which
+fails unless every build and smoke test succeeds. `docs` and `website` require
+`build`, which also runs their tests. A required context
 that a repository never reports blocks merging, so add a context only after
 confirming that the repository's workflow reports it on every pull request.
 The change takes effect when the baseline workflow next synchronizes rulesets
