@@ -69,7 +69,7 @@ credentials, and other potentially sensitive information.
 
 Before posting anything publicly, remove:
 
-- API tokens, runner credentials, passwords, and signing secrets
+- API tokens, Crane credentials, passwords, and signing secrets
 - Authorization, cookie, and provider-signature headers
 - Private webhook payloads and personal data
 - Internal hostnames, IP addresses, and customer identifiers where sensitive
