@@ -96,7 +96,7 @@ Payload Bay uses **squash merging** by default. The pull-request title becomes t
 Keep the title focused on the outcome:
 
 ```text
-fix(runner): restore deliveries after reconnect
+fix(crane): restore deliveries after reconnect
 ```
 
 Place closing keywords in the pull-request description rather than the title:
@@ -119,7 +119,7 @@ Examples:
 
 ```text
 feat/123-event-replay
-fix/456-runner-reconnect
+fix/456-crane-reconnect
 docs/78-compose-installation
 refactor/91-delivery-state-machine
 ```
@@ -219,9 +219,9 @@ feat(api)!: remove deprecated delivery endpoint
 ### Good Commit Examples
 
 ```text
-feat(runner): add polling fallback
+feat(crane): add polling fallback
 
-Keep runner deliveries available when the Realtime connection is interrupted.
+Keep Crane deliveries available when the Realtime connection is interrupted.
 ```
 
 ```text
@@ -242,10 +242,10 @@ refactor(delivery): centralize retry classification
 
 ```text
 Update things                         # Missing type
-feature: add runner                   # Unsupported type
-feat Runner support                   # Missing colon
-Feat(runner): Add support             # Type must be lowercase
-feat(runner): added polling           # Use imperative mood
+feature: add crane                    # Unsupported type
+feat Crane support                    # Missing colon
+Feat(crane): Add support             # Type must be lowercase
+feat(crane): added polling           # Use imperative mood
 fix: handle timeout.                  # Do not end the subject with a period
 WIP                                   # Does not describe the change
 ```

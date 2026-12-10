@@ -15,6 +15,8 @@
 <p align="center">
   <a href="https://payloadbay.dev">Website</a>
   ·
+  <a href="https://docs.payloadbay.dev">Documentation</a>
+  ·
   <a href="https://github.com/payloadbay/payloadbay">Product repository</a>
   ·
   <a href="https://github.com/orgs/payloadbay/discussions">Discussions</a>
@@ -38,7 +40,7 @@ delivered through a controlled path.
 - Verify provider signatures and identify duplicate or replayed events.
 - Store events, receipts, deliveries, and delivery attempts durably.
 - Route one event to HTTP targets or private applications reached through
-  outbound runners.
+  [Crane](https://github.com/payloadbay/crane), the outbound agent.
 - Retry failed deliveries, respect retry guidance where applicable, and make
   dead deliveries visible.
 - Replay stored events when an application, target, or configuration needs to
@@ -72,7 +74,7 @@ capable self-hosted product that people choose because it is good software, not
 because a restricted free tier happens to fit their current quota.
 
 A self-hosted installation should not become less useful because it receives
-more events, adds another source, connects another runner, or reaches an
+more events, adds another source, connects another Crane, or reaches an
 arbitrary product limit. Practical capacity depends on the infrastructure an
 operator chooses to run.
 
@@ -80,10 +82,11 @@ Donations and sponsorship are optional ways to support the project.
 
 ## Project status
 
-Payload Bay is in early development. The architecture and public interfaces may
-change while the first version is built and validated. The organization, public
-identity, and development standards are already in place; implementation is now
-beginning in the product repository.
+Payload Bay is in public alpha. Architecture, configuration and public interfaces can still change between versions.
+
+- [Payload Bay releases](https://github.com/payloadbay/payloadbay/releases) and the [self-hosting guide](https://docs.payloadbay.dev/self-hosting)
+- [Crane releases](https://github.com/payloadbay/crane/releases), for applications without a public address
+- The hosted app at [app.payloadbay.dev](https://app.payloadbay.dev) is open by invitation
 
 ## Get involved
 
@@ -94,7 +97,10 @@ beginning in the product repository.
 
 ## Project resources
 
+- [Documentation](https://docs.payloadbay.dev)
 - [Product repository](https://github.com/payloadbay/payloadbay)
+- [Crane](https://github.com/payloadbay/crane)
+- [Website repository](https://github.com/payloadbay/website)
 - [Brand guide and assets](https://github.com/payloadbay/brand)
 - [Organization standards](https://github.com/payloadbay/.github)
 

@@ -70,9 +70,9 @@
     "description": "Queues, retries, recovery, and resilience"
   },
   {
-    "name": "area:runner",
+    "name": "area:crane",
     "color": "b9e6e0",
-    "description": "Runner protocol, clients, routing, and connectivity"
+    "description": "Crane protocol, agent, routing, and connectivity"
   },
   {
     "name": "area:sdk",
