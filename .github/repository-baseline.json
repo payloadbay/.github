@@ -119,6 +119,28 @@
         "context": "CI validation",
         "integration_id": 15368
       }
+    ],
+    "crane": [
+      {
+        "context": "test",
+        "integration_id": 15368
+      },
+      {
+        "context": "Release validation",
+        "integration_id": 15368
+      }
+    ],
+    "docs": [
+      {
+        "context": "build",
+        "integration_id": 15368
+      }
+    ],
+    "website": [
+      {
+        "context": "build",
+        "integration_id": 15368
+      }
     ]
   }
 }
