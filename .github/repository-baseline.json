@@ -27,6 +27,7 @@
     ".github/commitlint.config.mjs",
     ".github/labeler.yml",
     ".github/.kodiak.toml",
+    ".github/workflows/cla-label.yml",
     ".github/workflows/commitlint.yml",
     ".github/workflows/metadata-labeler.yml",
     ".github/workflows/planned-work-guard.yml",
