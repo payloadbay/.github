@@ -127,7 +127,8 @@ The shared pull request quality baseline includes:
 - the pull request template and metadata labeler;
 - Conventional Commit validation for pull request titles and commits;
 - branch-name validation;
-- Anti-Slop checks for contribution quality and automated abuse.
+- Anti-Slop checks for contribution quality and automated abuse;
+- the contributor license agreement check and its `needs:cla` label.
 
 The `Branch Name`, `Conventional Commits`, and `Conventional PR Title` checks
 run with read-only repository access. Anti-Slop runs from the trusted default
@@ -138,10 +139,23 @@ failure threshold.
 The synchronized files are declared in
 [`.github/repository-baseline.json`](.github/repository-baseline.json). The
 `baseline:default-branch` ruleset requires `Anti-Slop`, `Branch Name`,
-`Conventional Commits`, and `Conventional PR Title` before merge.
+`Conventional Commits`, `Conventional PR Title`, and `license/cla` before merge.
 `payloadbay`, `crane`, `docs` and `website` also require their own tests (see below).
 Organization administrators have an explicit bypass for recovery and baseline
 maintenance.
+
+[CLA assistant](https://cla-assistant.io) reports `license/cla` for the whole
+organization. It passes once every commit author has accepted the
+[agreement](https://github.com/payloadbay/payloadbay/blob/master/CLA.md) or is on
+the bot allowlist in CLA assistant. The check has no fixed integration because
+CLA assistant reports it through a user account. The `CLA Label` workflow keeps
+`needs:cla` on open pull requests until the check passes.
+
+CLA assistant reads the agreement from a
+[public Gist](https://gist.github.com/TheDanniCraft/ea6be9014bee15b494d3e1d8c78bfa96).
+After a change to `CLA.md`, copy the exact text there. Everyone must then accept
+the new version. If the check does not appear on a pull request, close and reopen
+the pull request, or use the recheck link in the CLA assistant comment.
 
 ## Renovate
 
