@@ -175,6 +175,11 @@
     "description": "Approved public work item created through the maintainer form"
   },
   {
+    "name": "needs:cla",
+    "color": "b60205",
+    "description": "The author still needs to accept the contributor license agreement"
+  },
+  {
     "name": "needs:decision",
     "color": "d876e3",
     "description": "Requires a product or architecture decision"
