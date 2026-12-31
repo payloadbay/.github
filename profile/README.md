@@ -80,6 +80,12 @@ operator chooses to run.
 
 Donations and sponsorship are optional ways to support the project.
 
+## Sponsors
+
+<p align="center">
+  <a href="https://donate.thedannicraft.de/#sponsors"><img src="https://donate.thedannicraft.de/readme/wall.svg?who=sponsors" alt="Sponsors"></a>
+</p>
+
 ## Project status
 
 Payload Bay is in public alpha. Architecture, configuration and public interfaces can still change between versions.
