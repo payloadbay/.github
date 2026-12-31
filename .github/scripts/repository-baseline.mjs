@@ -796,6 +796,14 @@ async function synchronizeEnvironments(
   }
 }
 
+/**
+ * GitHub Free has no rulesets for private repositories. GitHub leaves the plan
+ * out for the app's token, so an unknown plan counts as Free.
+ */
+export function supportsRulesets(repository, organization) {
+  return !repository.private || (organization.plan?.name ?? "free") !== "free";
+}
+
 async function loadDetailedRulesets(api, owner, repository) {
   const summaries = await api.paginate(
     `/repos/${owner}/${repository}/rulesets`,
@@ -1249,7 +1257,7 @@ async function main() {
 
       if (
         repository.name !== sourceRepositoryName &&
-        !(repository.private && organization.plan?.name === "free")
+        supportsRulesets(repository, organization)
       ) {
         await synchronizeRulesets({
           api,
@@ -1261,11 +1269,7 @@ async function main() {
           allowDeployKeyBypass: deployKeyBypassAllowed(config, repository.name),
           config,
         });
-      } else if (
-        repository.name !== sourceRepositoryName &&
-        repository.private &&
-        organization.plan?.name === "free"
-      ) {
+      } else if (repository.name !== sourceRepositoryName) {
         console.log(
           "  warning: rulesets are unavailable for this private repository on GitHub Free",
         );
