@@ -23,6 +23,7 @@ import {
   repositorySettingsDiffer,
   selectRepositories,
   selectManagedFilePaths,
+  supportsRulesets,
 } from "./repository-baseline.mjs";
 
 test("shared SpecKit files reach only explicitly eligible repositories", () => {
@@ -809,4 +810,11 @@ test("invalid required status check configuration is rejected", () => {
   for (const value of [[], "x", { payloadbay: "CI" }, { payloadbay: [{ context: "" , integration_id: 1 }] }, { payloadbay: [{ context: "CI" }] }, { payloadbay: [{ context: "CI", integration_id: "1" }] }]) {
     assert.throws(() => repositoryRequiredChecks({ requiredStatusChecks: value }, "payloadbay"), /requiredStatusChecks/);
   }
+});
+
+test("rulesets are skipped for private repositories unless a paid plan is known", () => {
+  assert.equal(supportsRulesets({ private: false }, {}), true);
+  assert.equal(supportsRulesets({ private: true }, {}), false);
+  assert.equal(supportsRulesets({ private: true }, { plan: { name: "free" } }), false);
+  assert.equal(supportsRulesets({ private: true }, { plan: { name: "team" } }), true);
 });
