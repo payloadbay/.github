@@ -49,7 +49,7 @@ Payload Bay is the open-source webhook gateway between the services that send ev
   </tr>
   <tr>
     <td width="25%"><a href="https://app.payloadbay.dev"><strong>Hosted app</strong></a></td>
-    <td width="75%">Nothing to install. In beta and open by invitation.</td>
+    <td width="75%">Nothing to install. In beta and open to everyone.</td>
   </tr>
   <tr>
     <td width="25%"><a href="https://github.com/payloadbay/crane"><strong>Crane</strong></a></td>
