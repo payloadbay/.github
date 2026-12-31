@@ -1,113 +1,95 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/payloadbay/brand/master/dist/logo/payloadbay-logo-dark-rounded.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/payloadbay/brand/master/dist/logo/payloadbay-logo-light-rounded.svg">
-    <img src="https://raw.githubusercontent.com/payloadbay/brand/master/dist/logo/payloadbay-logo-light-rounded.svg" alt="Payload Bay" width="640">
-  </picture>
+  <a href="https://payloadbay.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/payloadbay/.github/master/profile/assets/hero-dark.svg">
+      <img src="https://raw.githubusercontent.com/payloadbay/.github/master/profile/assets/hero-light.svg" alt="Payload Bay, a safe landing place for every event. Webhooks are received, verified, stored and routed, then delivered to an HTTP target or through Crane to a private network." width="100%">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <strong>A safe landing place for every event.</strong>
-  <br>
-  Receive instantly. Deliver reliably.
+  <a href="https://github.com/payloadbay/payloadbay/releases"><img src="https://img.shields.io/github/v/release/payloadbay/payloadbay?style=flat-square&label=release&labelColor=09182B&color=156FDE" alt="Latest release"></a>
+  <a href="https://github.com/payloadbay/payloadbay/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-156FDE?style=flat-square&labelColor=09182B" alt="License: AGPL-3.0"></a>
+  <a href="https://github.com/orgs/payloadbay/discussions"><img src="https://img.shields.io/badge/community-discussions-156FDE?style=flat-square&labelColor=09182B" alt="Community discussions"></a>
 </p>
 
 <p align="center">
-  <a href="https://payloadbay.dev">Website</a>
-  ·
-  <a href="https://docs.payloadbay.dev">Documentation</a>
-  ·
-  <a href="https://github.com/payloadbay/payloadbay">Product repository</a>
-  ·
-  <a href="https://github.com/orgs/payloadbay/discussions">Discussions</a>
-  ·
-  <a href="https://github.com/payloadbay/brand/blob/master/BRAND.md">Brand guide</a>
+  <a href="https://payloadbay.dev"><strong>Website</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://docs.payloadbay.dev"><strong>Documentation</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://docs.payloadbay.dev/self-hosting"><strong>Host it yourself</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/orgs/payloadbay/discussions"><strong>Discussions</strong></a>
 </p>
 
-Payload Bay is an open-source, self-hosted platform for receiving, verifying,
-storing, routing, and reliably delivering webhooks and events.
+<br>
 
-External providers should be able to send an event to a stable ingress URL
-without being coupled directly to an application's availability, network
-location, or retry behavior. Payload Bay provides the layer in between: a place
-where the original request can arrive, be verified and retained, then be
-delivered through a controlled path.
+Payload Bay is the open-source webhook gateway between the services that send events and the applications that need them. It takes each webhook, keeps the original request and delivers it, even if your application is down right now.
 
-## What Payload Bay is being built to do
+<table>
+  <tr>
+    <td width="33%" valign="top"><strong>Receive</strong><br>One stable address per source. Your application can move, restart or be offline.</td>
+    <td width="33%" valign="top"><strong>Verify</strong><br>Provider signatures are checked against the unchanged request.</td>
+    <td width="33%" valign="top"><strong>Store</strong><br>The original request is saved before the sender gets an answer.</td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>Deliver</strong><br>Failed deliveries are retried. Delivery is at least once, so repeats are possible.</td>
+    <td valign="top"><strong>Replay</strong><br>Send a stored event again after fixing a bug or changing a target.</td>
+    <td valign="top"><strong>Inspect</strong><br>See every request, every attempt and every response in one place.</td>
+  </tr>
+</table>
 
-- Receive events through canonical ingress URLs and custom aliases.
-- Preserve the original request body and relevant request metadata.
-- Verify provider signatures and identify duplicate or replayed events.
-- Store events, receipts, deliveries, and delivery attempts durably.
-- Route one event to HTTP targets or private applications reached through
-  [Crane](https://github.com/payloadbay/crane), the outbound agent.
-- Retry failed deliveries, respect retry guidance where applicable, and make
-  dead deliveries visible.
-- Replay stored events when an application, target, or configuration needs to
-  catch up.
-- Inspect events, delivery attempts, responses, and operational incidents.
-- Help local, preview, staging, and private production applications receive
-  events without requiring an inbound public webhook endpoint.
-- Provide provider-aware integrations alongside generic and custom webhook
-  handling.
+## Get started
 
-The product is intentionally focused. It is not a visual automation builder, a
-general-purpose job platform, or a replacement for a message broker.
+<table>
+  <tr>
+    <td width="25%"><a href="https://docs.payloadbay.dev/self-hosting"><strong>Host it yourself</strong></a></td>
+    <td width="75%">Free to run on your own server, without usage limits from us.</td>
+  </tr>
+  <tr>
+    <td width="25%"><a href="https://app.payloadbay.dev"><strong>Hosted app</strong></a></td>
+    <td width="75%">Nothing to install. In beta and open by invitation.</td>
+  </tr>
+  <tr>
+    <td width="25%"><a href="https://github.com/payloadbay/crane"><strong>Crane</strong></a></td>
+    <td width="75%">Brings events to applications without a public address, such as your laptop or a private network.</td>
+  </tr>
+</table>
 
-## Why Payload Bay
+## Projects
 
-> A safe landing place for every event.
+<table>
+  <tr>
+    <td width="25%"><a href="https://github.com/payloadbay/payloadbay"><strong>payloadbay</strong></a></td>
+    <td width="75%">The product itself: the gateway that receives and delivers events, the dashboard and the API</td>
+  </tr>
+  <tr>
+    <td width="25%"><a href="https://github.com/payloadbay/crane"><strong>crane</strong></a></td>
+    <td width="75%">The agent for private applications</td>
+  </tr>
+  <tr>
+    <td width="25%"><a href="https://github.com/payloadbay/docs"><strong>docs</strong></a></td>
+    <td width="75%">The documentation site</td>
+  </tr>
+  <tr>
+    <td width="25%"><a href="https://github.com/payloadbay/website"><strong>website</strong></a></td>
+    <td width="75%">The website at payloadbay.dev</td>
+  </tr>
+  <tr>
+    <td width="25%"><a href="https://github.com/payloadbay/brand"><strong>brand</strong></a></td>
+    <td width="75%">Logos, colors and the brand guide</td>
+  </tr>
+</table>
 
-An incoming event should not disappear because an application is temporarily
-unavailable, lives behind a firewall, or cannot safely expose a public endpoint.
+## Join in
 
-Payload Bay is being built around a simple model: receive the event first,
-verify it, keep a durable record, create the required deliveries, and make the
-result observable. The delivery guarantee is deliberately honest:
-at-least-once delivery. Receivers can use event and delivery identifiers to
-deduplicate when needed.
+Ask a question or share an idea in [Discussions](https://github.com/orgs/payloadbay/discussions), read the [contribution guide](https://github.com/payloadbay/.github/blob/master/CONTRIBUTING.md), or [report a security problem privately](https://github.com/payloadbay/.github/blob/master/SECURITY.md).
 
-## Community first
-
-Payload Bay is an open-source project first. Community is intended to be a
-capable self-hosted product that people choose because it is good software, not
-because a restricted free tier happens to fit their current quota.
-
-A self-hosted installation should not become less useful because it receives
-more events, adds another source, connects another Crane, or reaches an
-arbitrary product limit. Practical capacity depends on the infrastructure an
-operator chooses to run.
-
-Donations and sponsorship are optional ways to support the project.
+Payload Bay is in beta, so details can still change between versions.
 
 ## Sponsors
 
 <p align="center">
   <a href="https://donate.thedannicraft.de/#sponsors"><img src="https://donate.thedannicraft.de/readme/wall.svg?who=sponsors" alt="Sponsors"></a>
 </p>
-
-## Project status
-
-Payload Bay is in public alpha. Architecture, configuration and public interfaces can still change between versions.
-
-- [Payload Bay releases](https://github.com/payloadbay/payloadbay/releases) and the [self-hosting guide](https://docs.payloadbay.dev/self-hosting)
-- [Crane releases](https://github.com/payloadbay/crane/releases), for applications without a public address
-- The hosted app at [app.payloadbay.dev](https://app.payloadbay.dev) is open by invitation
-
-## Get involved
-
-- [Follow the product repository](https://github.com/payloadbay/payloadbay)
-- [Join Discussions](https://github.com/orgs/payloadbay/discussions) for questions, ideas, and show-and-tell
-- [Read the contribution guide](https://github.com/payloadbay/.github/blob/master/CONTRIBUTING.md)
-- [Report a security issue privately](https://github.com/payloadbay/.github/blob/master/SECURITY.md)
-
-## Project resources
-
-- [Documentation](https://docs.payloadbay.dev)
-- [Product repository](https://github.com/payloadbay/payloadbay)
-- [Crane](https://github.com/payloadbay/crane)
-- [Website repository](https://github.com/payloadbay/website)
-- [Brand guide and assets](https://github.com/payloadbay/brand)
-- [Organization standards](https://github.com/payloadbay/.github)
-
-> Reliable webhook delivery without coupling providers to your application.
