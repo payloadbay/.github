@@ -14,6 +14,8 @@ on:
       - ".github/repository-baseline.schema.json"
       - ".github/scripts/repository-baseline.mjs"
       - ".github/scripts/repository-baseline.test.mjs"
+      - ".github/scripts/module-bootstrap.mjs"
+      - ".github/scripts/module-bootstrap.test.mjs"
       - ".github/scripts/test-speckit.py"
       - ".github/speckit/**"
       - ".github/tooling/**"
@@ -23,6 +25,8 @@ on:
       - ".github/workflows/cla-label.yml"
       - ".github/workflows/commitlint.yml"
       - ".github/workflows/pr-quality.yml"
+      - ".github/modules/**"
+      - ".github/workflows/module-bootstrap.yml"
       - ".github/workflows/repository-baseline.yml"
       - "renovate-config.json"
   push:
@@ -40,6 +44,8 @@ on:
       - ".github/repository-baseline.schema.json"
       - ".github/scripts/repository-baseline.mjs"
       - ".github/scripts/repository-baseline.test.mjs"
+      - ".github/scripts/module-bootstrap.mjs"
+      - ".github/scripts/module-bootstrap.test.mjs"
       - ".github/scripts/test-speckit.py"
       - ".github/speckit/**"
       - ".github/tooling/**"
@@ -49,6 +55,8 @@ on:
       - ".github/workflows/cla-label.yml"
       - ".github/workflows/commitlint.yml"
       - ".github/workflows/pr-quality.yml"
+      - ".github/modules/**"
+      - ".github/workflows/module-bootstrap.yml"
       - ".github/workflows/repository-baseline.yml"
       - "renovate-config.json"
   schedule:
@@ -90,7 +98,7 @@ jobs:
             renovate-config.json
 
       - name: Test baseline synchronizer
-        run: node --test .github/scripts/repository-baseline.test.mjs
+        run: node --test .github/scripts/repository-baseline.test.mjs .github/scripts/module-bootstrap.test.mjs
 
       - name: Validate shared formatting presets
         env:

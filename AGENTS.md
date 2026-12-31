@@ -74,6 +74,11 @@ for every repository. These rules apply with or without SpecKit.
 - Work from current `master` unless local guidance says otherwise.
 - Keep branches and pull requests focused. Use Conventional Commit messages and
   pull-request titles; Payload Bay uses squash merges.
+- Use `docs|feat|fix|perf|refactor|revert|test/<issue-number>-<description>`
+  for issue-backed work. `build`, `chore`, and `ci` may omit the issue number.
+  Never use `agent/...`, personal prefixes, uppercase letters, underscores, or
+  generic branch names.
+
 - Before creating a branch, read "Naming Branches" in the repository's
   `CONTRIBUTING.md`, or the
   [organization default](https://github.com/payloadbay/.github/blob/master/CONTRIBUTING.md#twisted_rightwards_arrows-naming-branches).
