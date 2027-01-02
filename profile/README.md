@@ -8,10 +8,6 @@
 </p>
 
 <p align="center">
-  <a href="https://donate.payloadbay.dev/top/payload-bay/visit"><img src="https://donate.payloadbay.dev/readme/top.svg?project=payload-bay" alt="The top place in this README: put your logo here"></a>
-</p>
-
-<p align="center">
   <a href="https://github.com/payloadbay/payloadbay/releases"><img src="https://img.shields.io/github/v/release/payloadbay/payloadbay?style=flat-square&label=release&labelColor=09182B&color=156FDE" alt="Latest release"></a>
   <a href="https://github.com/payloadbay/payloadbay/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-156FDE?style=flat-square&labelColor=09182B" alt="License: AGPL-3.0"></a>
   <a href="https://github.com/orgs/payloadbay/discussions"><img src="https://img.shields.io/badge/community-discussions-156FDE?style=flat-square&labelColor=09182B" alt="Community discussions"></a>
@@ -27,7 +23,9 @@
   <a href="https://github.com/orgs/payloadbay/discussions"><strong>Discussions</strong></a>
 </p>
 
-<br>
+<p align="center">
+  <a href="https://donate.payloadbay.dev/top/payload-bay/visit"><img src="https://donate.payloadbay.dev/readme/top.svg?project=payload-bay" alt="The top place in this README: put your logo here"></a>
+</p>
 
 **Receive webhooks without losing them, even if your app is offline or only reachable at home.**
 
