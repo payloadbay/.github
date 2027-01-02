@@ -2,7 +2,7 @@
   <a href="https://payloadbay.dev">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/payloadbay/.github/master/profile/assets/hero-dark.svg">
-      <img src="https://raw.githubusercontent.com/payloadbay/.github/master/profile/assets/hero-light.svg" alt="Payload Bay, a safe landing place for every event. Webhooks are received, verified, stored and routed, then delivered to an HTTP target or through Crane to a private network." width="100%">
+      <img src="https://raw.githubusercontent.com/payloadbay/.github/master/profile/assets/hero-light.svg" alt="Payload Bay, a safe landing place for every event. Webhooks are received, verified and stored. When your app goes offline the events wait in Payload Bay, and when it is back they are delivered. Crane brings events to a private network." width="100%">
     </picture>
   </a>
 </p>
@@ -25,6 +25,8 @@
 
 <br>
 
+**Receive webhooks without losing them, even if your app is offline or only reachable at home.**
+
 Payload Bay is the open-source webhook gateway between the services that send events and the applications that need them. It takes each webhook, keeps the original request and delivers it, even if your application is down right now.
 
 <table>
@@ -39,6 +41,14 @@ Payload Bay is the open-source webhook gateway between the services that send ev
     <td valign="top"><strong>Inspect</strong><br>See every request, every attempt and every response in one place.</td>
   </tr>
 </table>
+
+## See what happened
+
+Every request, every delivery and everything that is still waiting, on one page.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/payloadbay/.github/master/profile/assets/dashboard-events.png" alt="The Events page of the Payload Bay dashboard with example data: most events are delivered, one is waiting because its target is offline." width="100%">
+</p>
 
 ## Get started
 
@@ -59,15 +69,12 @@ Payload Bay is the open-source webhook gateway between the services that send ev
 
 ## Projects
 
+<p align="center">
+  <a href="https://github.com/payloadbay/payloadbay"><picture><source media="(prefers-color-scheme: dark)" srcset="https://widgetbee.dev/repo/payloadbay/payloadbay?layout=card&amp;stars=hide&amp;forks=hide&amp;issues=hide&amp;pulls=hide&amp;accent=156fde&amp;text=ffffff&amp;background=0d1b2e&amp;border=24364f"><img src="https://widgetbee.dev/repo/payloadbay/payloadbay?layout=card&amp;stars=hide&amp;forks=hide&amp;issues=hide&amp;pulls=hide&amp;accent=156fde&amp;text=09182b&amp;background=ffffff&amp;border=d3e0f0" alt="payloadbay: the gateway, the dashboard and the API" width="49%"></picture></a>
+  <a href="https://github.com/payloadbay/crane"><picture><source media="(prefers-color-scheme: dark)" srcset="https://widgetbee.dev/repo/payloadbay/crane?layout=card&amp;stars=hide&amp;forks=hide&amp;issues=hide&amp;pulls=hide&amp;accent=156fde&amp;text=ffffff&amp;background=0d1b2e&amp;border=24364f"><img src="https://widgetbee.dev/repo/payloadbay/crane?layout=card&amp;stars=hide&amp;forks=hide&amp;issues=hide&amp;pulls=hide&amp;accent=156fde&amp;text=09182b&amp;background=ffffff&amp;border=d3e0f0" alt="crane: the agent for private applications" width="49%"></picture></a>
+</p>
+
 <table>
-  <tr>
-    <td width="25%"><a href="https://github.com/payloadbay/payloadbay"><strong>payloadbay</strong></a></td>
-    <td width="75%">The product itself: the gateway that receives and delivers events, the dashboard and the API</td>
-  </tr>
-  <tr>
-    <td width="25%"><a href="https://github.com/payloadbay/crane"><strong>crane</strong></a></td>
-    <td width="75%">The agent for private applications</td>
-  </tr>
   <tr>
     <td width="25%"><a href="https://github.com/payloadbay/docs"><strong>docs</strong></a></td>
     <td width="75%">The documentation site</td>
@@ -79,6 +86,10 @@ Payload Bay is the open-source webhook gateway between the services that send ev
   <tr>
     <td width="25%"><a href="https://github.com/payloadbay/brand"><strong>brand</strong></a></td>
     <td width="75%">Logos, colors and the brand guide</td>
+  </tr>
+  <tr>
+    <td width="25%"><a href="https://github.com/payloadbay/homebrew-tap"><strong>homebrew-tap</strong></a></td>
+    <td width="75%">Crane for Homebrew on macOS and Linux</td>
   </tr>
 </table>
 
