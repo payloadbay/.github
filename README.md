@@ -27,6 +27,8 @@
 
 # Payload Bay organization files
 
+[Payload Bay](https://github.com/payloadbay/payloadbay) is an open-source webhook gateway: it receives webhooks, stores them and delivers them to your app, even if the app is offline or has no public address.
+
 This repository holds the files that all Payload Bay repositories share, and the [organization profile](https://github.com/payloadbay). The product itself is in [payloadbay/payloadbay](https://github.com/payloadbay/payloadbay).
 
 ## What lives here
